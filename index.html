@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AxisCircle Trading Journal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#ffffff;--bg2:#f5f5f5;--bg3:#eeeeee;
+    --text:#111111;--text2:#555555;--text3:#888888;
+    --border:#e0e0e0;--border2:#cccccc;
+    --radius:8px;--radius-lg:12px;
+    --purple:#7F77DD;--purple-bg:#EEEDFE;--purple-text:#3C3489;
+    --teal:#1D9E75;--teal-bg:#E1F5EE;--teal-text:#085041;
+    --amber:#BA7517;--amber-bg:#FAEEDA;--amber-text:#633806;
+    --red:#E24B4A;--red-bg:#FCEBEB;--red-text:#791F1F;
+    --green-bg:#EAF3DE;--green-text:#27500A;
+    --gray-bg:#F1EFE8;--gray-text:#444441;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#1a1a1a;--bg2:#242424;--bg3:#2e2e2e;
+      --text:#f0f0f0;--text2:#aaaaaa;--text3:#777777;
+      --border:#333333;--border2:#444444;
+      --purple-bg:#26215C;--purple-text:#AFA9EC;
+      --teal-bg:#04342C;--teal-text:#5DCAA5;
+      --amber-bg:#412402;--amber-text:#FAC775;
+      --red-bg:#501313;--red-text:#F09595;
+      --green-bg:#173404;--green-text:#97C459;
+      --gray-bg:#2C2C2A;--gray-text:#B4B2A9;
+    }
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px}
+  .container{max-width:780px;margin:0 auto}
+  h2{font-size:18px;font-weight:500;margin-bottom:12px;color:var(--text)}
+  h3{font-size:15px;font-weight:500;margin-bottom:8px;color:var(--text)}
+  .header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+  .header-left .eyebrow{font-size:11px;font-weight:500;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:4px}
+  .header-left .title{font-size:24px;font-weight:600;color:var(--text)}
+  .header-left .subtitle{font-size:13px;color:var(--text2);margin-top:3px}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:24px}
+  .tab{padding:9px 18px;font-size:14px;cursor:pointer;border:none;background:none;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px;transition:color .15s}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--text);border-bottom:2px solid var(--text);font-weight:500}
+  .section{margin-bottom:28px}
+  .section-label{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .layer-badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:var(--radius);letter-spacing:.03em}
+  .lb1{background:var(--purple-bg);color:var(--purple-text)}
+  .lb2{background:var(--teal-bg);color:var(--teal-text)}
+  .lb3{background:var(--amber-bg);color:var(--amber-text)}
+  .check-group{display:flex;flex-direction:column;gap:4px}
+  .check-item{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:var(--radius);border:1px solid transparent;transition:background .12s}
+  .check-item:hover{background:var(--bg2)}
+  .check-item input[type=checkbox]{margin-top:2px;flex-shrink:0;width:16px;height:16px;cursor:pointer;accent-color:var(--purple)}
+  .check-item label{font-size:14px;cursor:pointer;line-height:1.5;color:var(--text)}
+  .check-item.checked label{color:var(--text3);text-decoration:line-through}
+  .blocker-group{background:var(--red-bg);border:1px solid #F0959555;border-radius:var(--radius-lg);padding:12px}
+  .pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+  .pill-purple{background:var(--purple-bg);color:var(--purple-text)}
+  .pill-teal{background:var(--teal-bg);color:var(--teal-text)}
+  .pill-amber{background:var(--amber-bg);color:var(--amber-text)}
+  .pill-red{background:var(--red-bg);color:var(--red-text)}
+  .pill-green{background:var(--green-bg);color:var(--green-text)}
+  .pill-gray{background:var(--gray-bg);color:var(--gray-text)}
+  .summary-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+  .scard{background:var(--bg2);border-radius:var(--radius);padding:14px;text-align:center}
+  .scard .val{font-size:22px;font-weight:600;margin-bottom:2px;color:var(--text)}
+  .scard .lbl{font-size:12px;color:var(--text2)}
+  .progress-bar{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:8px}
+  .progress-fill{height:100%;border-radius:3px;transition:width .3s}
+  .pf1{background:var(--purple)}
+  .pf2{background:var(--teal)}
+  .pf3{background:var(--amber)}
+  .warn-box{background:var(--red-bg);border:1px solid #F0959544;border-radius:var(--radius);padding:12px 14px;font-size:13px;color:var(--red-text);display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .field-col{display:flex;flex-direction:column;gap:5px}
+  .field-col label{font-size:12px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+  input[type=text],input[type=number],select,textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-family:inherit;font-size:14px;background:var(--bg);color:var(--text);transition:border-color .15s;-webkit-appearance:none}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
+  textarea{resize:vertical;min-height:80px;line-height:1.6}
+  .divider{border:none;border-top:1px solid var(--border);margin:22px 0}
+  .grade-row{display:flex;gap:8px;flex-wrap:wrap}
+  .grade-btn{padding:7px 18px;border-radius:var(--radius);border:1px solid var(--border);background:none;font-size:14px;font-weight:500;cursor:pointer;color:var(--text2);transition:all .15s}
+  .grade-btn:hover{background:var(--bg2)}
+  .grade-btn.sel-A{background:var(--teal-bg);color:var(--teal-text);border-color:var(--teal)}
+  .grade-btn.sel-B{background:var(--purple-bg);color:var(--purple-text);border-color:var(--purple)}
+  .grade-btn.sel-C{background:var(--amber-bg);color:var(--amber-text);border-color:var(--amber)}
+  .result-toggle{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .rt-btn{padding:7px 16px;border-radius:var(--radius);border:1px solid var(--border);background:none;font-size:13px;cursor:pointer;color:var(--text2);display:flex;align-items:center;gap:6px;transition:all .15s}
+  .rt-btn:hover{background:var(--bg2)}
+  .rt-btn.sel-win{background:var(--green-bg);color:var(--green-text);border-color:#639922}
+  .rt-btn.sel-loss{background:var(--red-bg);color:var(--red-text);border-color:var(--red)}
+  .rt-btn.sel-be{background:var(--gray-bg);color:var(--gray-text);border-color:#888780}
+  .rt-btn.sel-skip{background:var(--amber-bg);color:var(--amber-text);border-color:var(--amber)}
+  .btn-primary{padding:9px 22px;background:var(--purple-bg);border:1px solid var(--purple);border-radius:var(--radius);color:var(--purple-text);font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:opacity .15s}
+  .btn-primary:hover{opacity:.85}
+  .btn-ghost{padding:8px 16px;border:1px solid var(--border);border-radius:var(--radius);background:none;font-size:13px;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
+  .btn-ghost:hover{background:var(--bg2)}
+  .trade-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:10px}
+  .trade-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+  .trade-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  .meta-item .meta-label{font-size:11px;color:var(--text3);margin-bottom:2px}
+  .meta-item .meta-val{font-size:13px;font-weight:500;color:var(--text)}
+  .lesson-row{border-top:1px solid var(--border);padding-top:10px;margin-top:6px;font-size:13px}
+  .empty-state{font-size:14px;color:var(--text2);text-align:center;padding:40px 0}
+  .badge-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  @media(max-width:520px){
+    .field-row{grid-template-columns:1fr}
+    .summary-cards{grid-template-columns:1fr 1fr}
+    .trade-meta{grid-template-columns:1fr 1fr}
+    .tabs{overflow-x:auto}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <div class="header-left">
+    <div class="eyebrow">AxisCircle</div>
+    <div class="title">Trading Journal</div>
+    <div class="subtitle">ICT &amp; CRT · Three-Layer Execution Framework</div>
+  </div>
+  <div id="dateDisplay" style="font-size:13px;color:var(--text2);text-align:right;line-height:1.6"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('plan')"><i class="ti ti-checklist"></i> Trade plan</button>
+  <button class="tab" onclick="showTab('journal')"><i class="ti ti-notes"></i> Log trade</button>
+  <button class="tab" onclick="showTab('review')"><i class="ti ti-chart-bar"></i> Session review</button>
+</div>
+
+<!-- ===== TAB: PLAN ===== -->
+<div id="tab-plan">
+  <div id="noTradeWarning" class="warn-box" style="display:none">
+    <i class="ti ti-ban" style="font-size:18px;flex-shrink:0;margin-top:1px"></i>
+    <div><strong>No-trade condition active.</strong> One or more blockers are checked. Do not enter a trade until all blockers are cleared.</div>
+  </div>
+
+  <div class="summary-cards">
+    <div class="scard"><div class="val" id="prog1">0/7</div><div class="lbl">Layer 1 — bias</div><div class="progress-bar"><div class="progress-fill pf1" id="bar1" style="width:0%"></div></div></div>
+    <div class="scard"><div class="val" id="prog2">0/7</div><div class="lbl">Layer 2 — context</div><div class="progress-bar"><div class="progress-fill pf2" id="bar2" style="width:0%"></div></div></div>
+    <div class="scard"><div class="val" id="prog3">0/7</div><div class="lbl">Layer 3 — execution</div><div class="progress-bar"><div class="progress-fill pf3" id="bar3" style="width:0%"></div></div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label"><span class="layer-badge lb1">Layer 1</span><h3>Directional bias — HTF</h3></div>
+    <div class="check-group" id="g1">
+      <div class="check-item" data-group="1"><input type="checkbox" id="c1_1"><label for="c1_1">Quarterly framework checked — directional hypothesis formed</label></div>
+      <div class="check-item" data-group="1"><input type="checkbox" id="c1_2"><label for="c1_2">Seasonal tendency for current month checked (10–20 yrs of data)</label></div>
+      <div class="check-item" data-group="1"><input type="checkbox" id="c1_3"><label for="c1_3">HTF market structure confirmed on Monthly / Weekly / Daily</label></div>
+      <div class="check-item" data-group="1"><input type="checkbox" id="c1_4"><label for="c1_4">Liquidity matrix: ERL and IRL identified on all three HTF charts</label></div>
+      <div class="check-item" data-group="1"><input type="checkbox" id="c1_5"><label for="c1_5">Current market profile confirmed — NOT ranging or manipulation</label></div>
+      <div class="check-item" data-group="1"><input type="checkbox" id="c1_6"><label for="c1_6">Narrative complete: origin AND destination of move defined</label></div>
+      <div class="check-item" data-group="1"><input type="checkbox" id="c1_7"><label for="c1_7">Directional bias is clearly BULLISH or BEARISH</label></div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="field-row">
+        <div class="field-col"><label>Bias direction</label>
+          <select id="biasDir"><option value="">— select —</option><option>Bullish</option><option>Bearish</option></select></div>
+        <div class="field-col"><label>Draw on liquidity (destination)</label>
+          <input type="text" id="biasTarget" placeholder="e.g. Weekly ERL high at 1.0950"></div>
+      </div>
+      <div class="field-col"><label>Narrative — origin → destination</label>
+        <textarea id="biasNarrative" placeholder="e.g. Price rejected daily bearish OB at 1.1020 (origin). Draw on liquidity is the weekly low at 1.0820 (destination). Weekly structure is bearish BOS confirmed."></textarea></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="section-label"><span class="layer-badge lb2">Layer 2</span><h3>Market context — 4H</h3></div>
+    <div class="check-group" id="g2">
+      <div class="check-item" data-group="2"><input type="checkbox" id="c2_1"><label for="c2_1">Active dealing range marked on 4H — Premium, Discount, and EQ (50%) labelled</label></div>
+      <div class="check-item" data-group="2"><input type="checkbox" id="c2_2"><label for="c2_2">Key level identified within dealing range (OB / BB / MB / FVG / iFVG)</label></div>
+      <div class="check-item" data-group="2"><input type="checkbox" id="c2_3"><label for="c2_3">Price position confirmed: Discount (bullish) or Premium (bearish)</label></div>
+      <div class="check-item" data-group="2"><input type="checkbox" id="c2_4"><label for="c2_4">CRT candle ranges marked within dealing range</label></div>
+      <div class="check-item" data-group="2"><input type="checkbox" id="c2_5"><label for="c2_5">SMT checked between correlated pairs at key levels</label></div>
+      <div class="check-item" data-group="2"><input type="checkbox" id="c2_6"><label for="c2_6">Weekly structure: price is in expansion phase (not retracement)</label></div>
+      <div class="check-item" data-group="2"><input type="checkbox" id="c2_7"><label for="c2_7">Today is a TRADE day (not an observe day)</label></div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="field-row">
+        <div class="field-col"><label>Key level type</label>
+          <select id="keyLevelType"><option value="">— select —</option><option>OB — Order Block</option><option>BB — Breaker Block</option><option>MB — Mitigation Block</option><option>FVG — Fair Value Gap</option><option>iFVG — Inverse FVG</option><option>Propulsion Block</option></select></div>
+        <div class="field-col"><label>Key level price</label>
+          <input type="text" id="keyLevelPrice" placeholder="e.g. 1.0855"></div>
+      </div>
+      <div class="field-row">
+        <div class="field-col"><label>Price region</label>
+          <select id="priceRegion"><option value="">— select —</option><option>Discount (bullish)</option><option>Premium (bearish)</option></select></div>
+        <div class="field-col"><label>Kill zone</label>
+          <select id="killZone"><option value="">— select —</option><option>London Open (02:00–05:00 EST)</option><option>NY Open (07:00–10:00 EST)</option><option>London Close (10:00–12:00 EST)</option></select></div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="section-label"><span class="layer-badge lb3">Layer 3</span><h3>Execution — 15M</h3></div>
+    <div class="check-group" id="g3">
+      <div class="check-item" data-group="3"><input type="checkbox" id="c3_1"><label for="c3_1">Price has reached the exact key level from Layer 2</label></div>
+      <div class="check-item" data-group="3"><input type="checkbox" id="c3_2"><label for="c3_2">SMT divergence confirmed between correlated assets at this key level</label></div>
+      <div class="check-item" data-group="3"><input type="checkbox" id="c3_3"><label for="c3_3">Structural shift (BOS) confirmed on 15M — valid by WICKS only</label></div>
+      <div class="check-item" data-group="3"><input type="checkbox" id="c3_4"><label for="c3_4">OHLC: manipulation phase complete, expansion phase beginning</label></div>
+      <div class="check-item" data-group="3"><input type="checkbox" id="c3_5"><label for="c3_5">Profile: NOT entering inside ranging or manipulation</label></div>
+      <div class="check-item" data-group="3"><input type="checkbox" id="c3_6"><label for="c3_6">Stop loss placed beyond key level that invalidates the thesis</label></div>
+      <div class="check-item" data-group="3"><input type="checkbox" id="c3_7"><label for="c3_7">Minimum 1:2 R:R confirmed before entry (target 1:3 or better)</label></div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="field-row">
+        <div class="field-col"><label>Entry price</label><input type="text" id="entryPrice" placeholder="e.g. 1.0856"></div>
+        <div class="field-col"><label>Stop loss</label><input type="text" id="slPrice" placeholder="e.g. 1.0870"></div>
+      </div>
+      <div class="field-row">
+        <div class="field-col"><label>R:R ratio</label><input type="text" id="rrRatio" placeholder="e.g. 1:3"></div>
+        <div class="field-col"><label>Instrument / pair</label><input type="text" id="pairPlan" placeholder="e.g. EURUSD, NQ, XAUUSD"></div>
+      </div>
+      <div class="field-row">
+        <div class="field-col"><label>Target 1 — IRL (closest FVG/OB)</label><input type="text" id="t1Price" placeholder=""></div>
+        <div class="field-col"><label>Target 2 — EQ (50% of dealing range)</label><input type="text" id="t2Price" placeholder=""></div>
+      </div>
+      <div class="field-col"><label>Target 3 — ERL (significant high/low)</label><input type="text" id="t3Price" placeholder=""></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="section-label" style="margin-bottom:10px">
+      <i class="ti ti-ban" style="color:var(--red);font-size:18px"></i>
+      <h3>No-trade conditions — any one = skip</h3>
+    </div>
+    <div class="blocker-group check-group" id="gBlock">
+      <div class="check-item" data-blocker="true"><input type="checkbox" id="b1"><label for="b1">Major news event within 30 minutes (NFP / FOMC / CPI)</label></div>
+      <div class="check-item" data-blocker="true"><input type="checkbox" id="b2"><label for="b2">Price is at equilibrium (50%) — not in premium or discount</label></div>
+      <div class="check-item" data-blocker="true"><input type="checkbox" id="b3"><label for="b3">Market profile is ranging or manipulation phase</label></div>
+      <div class="check-item" data-blocker="true"><input type="checkbox" id="b4"><label for="b4">SMT NOT present at key level</label></div>
+      <div class="check-item" data-blocker="true"><input type="checkbox" id="b5"><label for="b5">No clear structural shift on 15M LTF</label></div>
+      <div class="check-item" data-blocker="true"><input type="checkbox" id="b6"><label for="b6">Trade would exceed 1% risk limit</label></div>
+      <div class="check-item" data-blocker="true"><input type="checkbox" id="b7"><label for="b7">Already 2 concurrent trades open</label></div>
+      <div class="check-item" data-blocker="true"><input type="checkbox" id="b8"><label for="b8">2 consecutive losses already today</label></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button class="btn-ghost" onclick="resetAll()"><i class="ti ti-refresh"></i> Reset session</button>
+    <button class="btn-primary" onclick="saveToJournal()"><i class="ti ti-arrow-right"></i> Save to log</button>
+  </div>
+</div>
+
+<!-- ===== TAB: JOURNAL ===== -->
+<div id="tab-journal" style="display:none">
+  <div class="field-row">
+    <div class="field-col"><label>Instrument / pair</label><input type="text" id="jPair" placeholder="e.g. EURUSD, NQ, XAUUSD"></div>
+    <div class="field-col"><label>Date &amp; session</label><input type="text" id="jDate" placeholder="e.g. 2026-06-09 London Open"></div>
+  </div>
+  <div class="field-row">
+    <div class="field-col"><label>Bias direction</label>
+      <select id="jBias"><option value="">—</option><option>Bullish</option><option>Bearish</option></select></div>
+    <div class="field-col"><label>Key level type</label>
+      <select id="jKeyLevel"><option value="">—</option><option>OB</option><option>BB</option><option>MB</option><option>FVG</option><option>iFVG</option><option>Propulsion Block</option></select></div>
+  </div>
+  <div class="field-row">
+    <div class="field-col"><label>Entry price</label><input type="text" id="jEntry" placeholder=""></div>
+    <div class="field-col"><label>Stop loss</label><input type="text" id="jSL" placeholder=""></div>
+  </div>
+  <div class="field-row">
+    <div class="field-col"><label>R:R achieved</label><input type="text" id="jRR" placeholder="e.g. 1:2.4"></div>
+    <div class="field-col"><label>Target 1 (IRL)</label><input type="text" id="jT1" placeholder=""></div>
+  </div>
+
+  <div style="margin-bottom:14px">
+    <div style="font-size:12px;color:var(--text2);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px">Trade result</div>
+    <div class="result-toggle">
+      <button class="rt-btn" id="rWin" onclick="setResult('win')"><i class="ti ti-trending-up"></i> Win</button>
+      <button class="rt-btn" id="rLoss" onclick="setResult('loss')"><i class="ti ti-trending-down"></i> Loss</button>
+      <button class="rt-btn" id="rBE" onclick="setResult('be')"><i class="ti ti-minus"></i> Break-even</button>
+      <button class="rt-btn" id="rSkip" onclick="setResult('skip')"><i class="ti ti-ban"></i> No trade taken</button>
+    </div>
+  </div>
+
+  <div style="margin-bottom:14px">
+    <div style="font-size:12px;color:var(--text2);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px">Trade grade</div>
+    <div class="grade-row">
+      <button class="grade-btn" id="gA" onclick="setGrade('A')">A — all 3 layers aligned</button>
+      <button class="grade-btn" id="gB" onclick="setGrade('B')">B — 2 layers aligned</button>
+      <button class="grade-btn" id="gC" onclick="setGrade('C')">C — forced, review process</button>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div style="margin-bottom:14px">
+    <div style="font-size:12px;color:var(--text2);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px">Layer-by-layer review</div>
+    <div class="field-col" style="margin-bottom:10px"><label>Was Layer 1 (directional bias) correct?</label>
+      <textarea id="jL1" placeholder="e.g. Yes — daily bearish structure held. Monthly bias was still valid." style="min-height:60px"></textarea></div>
+    <div class="field-col" style="margin-bottom:10px"><label>Was Layer 2 (market context) correct?</label>
+      <textarea id="jL2" placeholder="e.g. Dealing range was accurate. OB held as expected on 4H." style="min-height:60px"></textarea></div>
+    <div class="field-col" style="margin-bottom:10px"><label>Was Layer 3 (execution) correct?</label>
+      <textarea id="jL3" placeholder="e.g. BOS was confirmed by wick. SMT was present on GBPUSD." style="min-height:60px"></textarea></div>
+    <div class="field-col"><label>Which layer failed (if loss)? What will you do differently?</label>
+      <textarea id="jLesson" placeholder="e.g. Layer 3 — entered before OHLC manipulation was complete. Next time: wait for the sweep of the range low."></textarea></div>
+  </div>
+
+  <div class="field-col" style="margin-bottom:20px"><label>Notes / observations</label>
+    <textarea id="jNotes" placeholder="e.g. SMT on GBPUSD was subtle — ES vs NQ cleaner. Consider waiting for second confirmation."></textarea></div>
+
+  <button class="btn-primary" onclick="submitJournal()"><i class="ti ti-device-floppy"></i> Save trade entry</button>
+</div>
+
+<!-- ===== TAB: REVIEW ===== -->
+<div id="tab-review" style="display:none">
+  <div class="summary-cards">
+    <div class="scard"><div class="val" id="statTrades">0</div><div class="lbl">Trades logged</div></div>
+    <div class="scard"><div class="val" id="statWR">—</div><div class="lbl">Win rate</div></div>
+    <div class="scard"><div class="val" id="statGrade">—</div><div class="lbl">Avg grade</div></div>
+  </div>
+
+  <div id="tradeLog"><p class="empty-state">No trades logged yet. Complete the trade plan and log a trade first.</p></div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <h3 style="margin-bottom:14px">Weekly preparation checklist</h3>
+    <div class="check-group">
+      <div class="check-item"><input type="checkbox" id="w1"><label for="w1">Revisited each journal entry from the week</label></div>
+      <div class="check-item"><input type="checkbox" id="w2"><label for="w2">Seasonal and quarterly biases still valid for next week?</label></div>
+      <div class="check-item"><input type="checkbox" id="w3"><label for="w3">HTF structure updated on Monthly / Weekly / Daily</label></div>
+      <div class="check-item"><input type="checkbox" id="w4"><label for="w4">New ERL and IRL identified for the coming week</label></div>
+      <div class="check-item"><input type="checkbox" id="w5"><label for="w5">Updated weekly directional hypothesis</label></div>
+      <div class="check-item"><input type="checkbox" id="w6"><label for="w6">Economic calendar checked — NFP / FOMC / CPI dates flagged</label></div>
+      <div class="check-item"><input type="checkbox" id="w7"><label for="w7">Identified any layer consistently skipped in mistakes</label></div>
+    </div>
+    <div style="margin-top:12px" class="field-col"><label>Patterns in mistakes this week</label>
+      <textarea id="wNotes" placeholder="e.g. Layer 2 rushed twice — did not wait for price to reach key level before moving to execution."></textarea></div>
+  </div>
+
+  <button class="btn-ghost" onclick="clearLog()" style="margin-top:8px"><i class="ti ti-trash"></i> Clear trade log</button>
+</div>
+
+</div>
+
+<script>
+var tradeLog = JSON.parse(localStorage.getItem('axiscircle_log')||'[]');
+var currentGrade = '';
+var currentResult = '';
+
+var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var now = new Date();
+document.getElementById('dateDisplay').innerHTML = days[now.getDay()]+', '+now.getDate()+' '+months[now.getMonth()]+' '+now.getFullYear();
+
+function showTab(name) {
+  ['plan','journal','review'].forEach(function(t){
+    document.getElementById('tab-'+t).style.display = t===name?'block':'none';
+  });
+  document.querySelectorAll('.tab').forEach(function(btn,i){
+    btn.classList.toggle('active',['plan','journal','review'][i]===name);
+  });
+  if(name==='review') renderLog();
+}
+
+function updateProgress() {
+  [1,2,3].forEach(function(g){
+    var items = document.querySelectorAll('[data-group="'+g+'"] input[type=checkbox]');
+    var total = items.length, done = 0;
+    items.forEach(function(cb){if(cb.checked)done++;});
+    document.getElementById('prog'+g).textContent = done+'/'+total;
+    document.getElementById('bar'+g).style.width = Math.round(done/total*100)+'%';
+  });
+  var anyBlock = false;
+  document.querySelectorAll('[data-blocker] input[type=checkbox]').forEach(function(cb){if(cb.checked)anyBlock=true;});
+  document.getElementById('noTradeWarning').style.display = anyBlock?'flex':'none';
+}
+
+document.querySelectorAll('input[type=checkbox]').forEach(function(cb){
+  cb.addEventListener('change',function(){
+    this.closest('.check-item').classList.toggle('checked',this.checked);
+    updateProgress();
+  });
+});
+
+function setGrade(g) {
+  currentGrade = g;
+  ['A','B','C'].forEach(function(x){
+    document.getElementById('g'+x).className = 'grade-btn'+(g===x?' sel-'+x:'');
+  });
+}
+
+function setResult(r) {
+  currentResult = r;
+  ['win','loss','be','skip'].forEach(function(x){
+    var el = document.getElementById('r'+x.charAt(0).toUpperCase()+x.slice(1));
+    if(el) el.className = 'rt-btn'+(r===x?' sel-'+x:'');
+  });
+}
+
+function saveToJournal() {
+  var bd = document.getElementById('biasDir').value;
+  var kl = document.getElementById('keyLevelType').value;
+  var pair = document.getElementById('pairPlan').value;
+  if(bd) document.getElementById('jBias').value = bd;
+  if(kl) document.getElementById('jKeyLevel').value = kl;
+  if(pair) document.getElementById('jPair').value = pair;
+  var ep = document.getElementById('entryPrice').value;
+  var sl = document.getElementById('slPrice').value;
+  var rr = document.getElementById('rrRatio').value;
+  var t1 = document.getElementById('t1Price').value;
+  var nar = document.getElementById('biasNarrative').value;
+  if(ep) document.getElementById('jEntry').value = ep;
+  if(sl) document.getElementById('jSL').value = sl;
+  if(rr) document.getElementById('jRR').value = rr;
+  if(t1) document.getElementById('jT1').value = t1;
+  if(nar) document.getElementById('jL1').value = nar;
+  document.getElementById('jDate').value = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  showTab('journal');
+}
+
+function submitJournal() {
+  var entry = {
+    pair: document.getElementById('jPair').value||'Unknown',
+    date: document.getElementById('jDate').value||'—',
+    bias: document.getElementById('jBias').value,
+    keyLevel: document.getElementById('jKeyLevel').value,
+    entry: document.getElementById('jEntry').value,
+    sl: document.getElementById('jSL').value,
+    rr: document.getElementById('jRR').value,
+    t1: document.getElementById('jT1').value,
+    result: currentResult,
+    grade: currentGrade,
+    l1: document.getElementById('jL1').value,
+    l2: document.getElementById('jL2').value,
+    l3: document.getElementById('jL3').value,
+    lesson: document.getElementById('jLesson').value,
+    notes: document.getElementById('jNotes').value
+  };
+  tradeLog.unshift(entry);
+  localStorage.setItem('axiscircle_log', JSON.stringify(tradeLog));
+  showTab('review');
+}
+
+function renderLog() {
+  var container = document.getElementById('tradeLog');
+  if(!tradeLog.length){container.innerHTML='<p class="empty-state">No trades logged yet.</p>';return;}
+  var wins=0,losses=0,total=tradeLog.length,gradeSum=0,gradeCount=0;
+  var gmap={A:3,B:2,C:1};
+  tradeLog.forEach(function(t){
+    if(t.result==='win')wins++;
+    if(t.result==='loss')losses++;
+    if(gmap[t.grade]){gradeSum+=gmap[t.grade];gradeCount++;}
+  });
+  document.getElementById('statTrades').textContent=total;
+  document.getElementById('statWR').textContent=total?Math.round(wins/total*100)+'%':'—';
+  var avg=gradeCount?gradeSum/gradeCount:0;
+  document.getElementById('statGrade').textContent=avg>=2.5?'A':avg>=1.5?'B':avg?'C':'—';
+
+  var rColor={win:'pill-green',loss:'pill-red',be:'pill-gray',skip:'pill-amber','':"pill-gray"};
+  var rLabel={win:'Win',loss:'Loss',be:'Break-even',skip:'No trade','':"—"};
+  var gColor={A:'pill-teal',B:'pill-purple',C:'pill-amber','':"pill-gray"};
+  var bColor={Bullish:'pill-teal',Bearish:'pill-red','':"pill-gray"};
+
+  container.innerHTML = tradeLog.map(function(t){
+    return '<div class="trade-card">'+
+      '<div class="trade-card-header">'+
+        '<div class="badge-row">'+
+          '<span style="font-weight:600;font-size:15px">'+(t.pair||'—')+'</span>'+
+          (t.bias?'<span class="pill '+(bColor[t.bias]||'pill-gray')+'">'+t.bias+'</span>':'')+
+          (t.keyLevel?'<span class="pill pill-gray">'+t.keyLevel+'</span>':'')+
+        '</div>'+
+        '<div class="badge-row">'+
+          (t.grade?'<span class="pill '+gColor[t.grade]+'">Grade '+t.grade+'</span>':'')+
+          (t.result?'<span class="pill '+rColor[t.result]+'">'+(rLabel[t.result]||'—')+'</span>':'')+
+          '<span style="font-size:12px;color:var(--text3)">'+t.date+'</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="trade-meta">'+
+        '<div class="meta-item"><div class="meta-label">Entry</div><div class="meta-val">'+(t.entry||'—')+'</div></div>'+
+        '<div class="meta-item"><div class="meta-label">Stop loss</div><div class="meta-val">'+(t.sl||'—')+'</div></div>'+
+        '<div class="meta-item"><div class="meta-label">R:R</div><div class="meta-val">'+(t.rr||'—')+'</div></div>'+
+        '<div class="meta-item"><div class="meta-label">Target 1</div><div class="meta-val">'+(t.t1||'—')+'</div></div>'+
+      '</div>'+
+      (t.lesson?'<div class="lesson-row"><span style="font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">Lesson — </span><span>'+t.lesson+'</span></div>':'')+
+      (t.notes?'<div class="lesson-row" style="color:var(--text2)"><span style="font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">Notes — </span><span>'+t.notes+'</span></div>':'')+
+    '</div>';
+  }).join('');
+}
+
+function resetAll() {
+  document.querySelectorAll('#tab-plan input[type=checkbox]').forEach(function(cb){
+    cb.checked=false;cb.closest('.check-item').classList.remove('checked');
+  });
+  ['biasDir','biasTarget','biasNarrative','keyLevelType','keyLevelPrice','priceRegion','killZone',
+   'entryPrice','slPrice','rrRatio','pairPlan','t1Price','t2Price','t3Price'].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.value='';
+  });
+  updateProgress();
+}
+
+function clearLog() {
+  if(confirm('Clear all logged trades? This cannot be undone.')){
+    tradeLog=[];
+    localStorage.removeItem('axiscircle_log');
+    renderLog();
+  }
+}
+</script>
+</body>
+</html>
